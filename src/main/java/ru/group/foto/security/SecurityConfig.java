@@ -2,6 +2,7 @@ package ru.group.foto.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
@@ -50,6 +51,12 @@ public class SecurityConfig {
                                 "/api/auth/reset-password",
                                 "/api/users/*/profile",
                                 "/api/schedules/**"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/locations/catalog",
+                                "/api/topics",
+                                "/photos/**"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/photographer/**").hasAnyRole("PHOTOGRAPHER", "ADMIN")
