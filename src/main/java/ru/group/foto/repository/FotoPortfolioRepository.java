@@ -10,5 +10,6 @@ import java.util.Optional;
 public interface FotoPortfolioRepository extends JpaRepository<FotoPortfolio, Integer> {
     List<FotoPortfolio> findByPortfolio(Integer portfolio);
     List<FotoPortfolio> findByTopic(Integer topic);
+    List<FotoPortfolio> findAllByPortfolio(Integer portfolioId);
 }
 

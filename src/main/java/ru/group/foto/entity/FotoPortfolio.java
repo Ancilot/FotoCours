@@ -21,7 +21,7 @@ public class FotoPortfolio {
     @Column(name = "foto", nullable = false)
     private String foto;
 
-    @Column(name = "topic", nullable = false)
+    @Column(name = "topic")
     private Integer topic;
 
     public Integer getIdFoto() { return idFoto; }

@@ -1,5 +1,7 @@
 package ru.group.foto.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -7,6 +9,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 import ru.group.foto.dto.AuthLoginResponseDto;
 import ru.group.foto.dto.ForgotPasswordRequestDto;
@@ -29,7 +35,7 @@ import java.util.Map;
 public class AuthController {
 
     private static final Logger log = LoggerFactory.getLogger(AuthController.class);
-
+    private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
     private final AuthenticationManager authenticationManager;
     private final AuthenticationRepository authenticationRepository;
     private final UserStudioRepository userStudioRepository;
@@ -50,11 +56,14 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(
             @RequestBody LoginRequestDto request,
-            @RequestHeader(value = "X-Client-App", defaultValue = "web") String clientApp
+            @RequestHeader(value = "X-Client-App", defaultValue = "web") String clientApp,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse
     ) {
         String loginValue = request.login() == null ? "" : request.login().trim();
+        org.springframework.security.core.Authentication springAuth;
         try {
-            authenticationManager.authenticate(
+            springAuth = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(loginValue, request.password())
             );
         } catch (AuthenticationException ex) {
@@ -72,6 +81,11 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "Неверный логин или пароль"));
         }
+
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(springAuth);
+        SecurityContextHolder.setContext(context);
+        securityContextRepository.saveContext(context, httpRequest, httpResponse);
 
         UserStudio user = userStudioRepository.findById(auth.getIdAut()).orElse(null);
         log.info("Successful login for login='{}' role='{}' client='{}'", loginValue, role, clientApp);

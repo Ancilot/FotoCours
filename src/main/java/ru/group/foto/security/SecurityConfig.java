@@ -56,9 +56,26 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/locations/catalog",
                                 "/api/services/catalog",
+                                "/api/portfolios/catalog",
+                                "/api/portfolio-topics",
                                 "/api/topics",
                                 "/photos/**"
                         ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/portfolios/**",
+                                "/api/portfolio-photos/**"
+                        ).hasAnyRole("PHOTOGRAPHER", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/portfolios/**",
+                                "/api/portfolio-photos/**"
+                        ).hasAnyRole("PHOTOGRAPHER", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/portfolios/**",
+                                "/api/portfolio-photos/**"
+                        ).hasAnyRole("PHOTOGRAPHER", "ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/photographer/**").hasAnyRole("PHOTOGRAPHER", "ADMIN")
                         .requestMatchers("/api/**").hasAnyRole("CLIENT", "PHOTOGRAPHER", "ADMIN")

@@ -21,7 +21,7 @@ public class Portfolio {
     @Column(name = "photographer", nullable = false)
     private Integer photographer;
 
-    @Column(name = "description", nullable = false)
+    @Column(name = "description")
     private String description;
 
     @Column(name = "name_portfolio", nullable = false)
