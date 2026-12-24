@@ -55,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/locations/catalog",
+                                "/api/services/catalog",
                                 "/api/topics",
                                 "/photos/**"
                         ).permitAll()

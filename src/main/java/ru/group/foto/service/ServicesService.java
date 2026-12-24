@@ -3,6 +3,7 @@ package ru.group.foto.service;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.group.foto.dto.ServiceCatalogDto;
 import ru.group.foto.dto.ServicesDto;
 import ru.group.foto.entity.Services;
 import ru.group.foto.mapper.ServicesMapper;
@@ -55,6 +56,40 @@ public class ServicesService {
                 .query(Integer.class)
                 .single();
         return code != null ? code : 0;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ServiceCatalogDto> findCatalog(boolean includeArchived) {
+        String sql = """
+            SELECT
+                s.id_services,
+                s.name_services,
+                s.description,
+                s.status,
+                COALESCE(latest_price.price, 0) AS price_rub
+            FROM studio.services s
+            LEFT JOIN LATERAL (
+                SELECT ps.price
+                FROM studio.price_services ps
+                WHERE ps.services = s.id_services
+                  AND ps.date_price <= CURRENT_DATE
+                ORDER BY ps.date_price DESC, ps.id_price DESC
+                LIMIT 1
+            ) latest_price ON true
+            WHERE (:includeArchived OR s.status IS DISTINCT FROM 'Архив')
+            ORDER BY s.id_services
+            """;
+
+        return jdbcClient.sql(sql)
+                .param("includeArchived", includeArchived)
+                .query((rs, rowNum) -> new ServiceCatalogDto(
+                        rs.getInt("id_services"),
+                        rs.getString("name_services"),
+                        rs.getString("description"),
+                        rs.getString("status"),
+                        rs.getBigDecimal("price_rub")
+                ))
+                .list();
     }
 }
 

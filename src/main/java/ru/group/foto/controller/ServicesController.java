@@ -2,7 +2,8 @@ package ru.group.foto.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-        import ru.group.foto.dto.ServicesDto;
+import ru.group.foto.dto.ServiceCatalogDto;
+import ru.group.foto.dto.ServicesDto;
 import ru.group.foto.mapper.ServicesMapper;
 import ru.group.foto.service.ServicesService;
 
@@ -30,6 +31,12 @@ public class ServicesController {
     @DeleteMapping("/{id}")
     public Map<String, Integer> delete(@PathVariable Integer id) {
         return Map.of("actionCode", service.deleteOrArchive(id));
+    }
+    @GetMapping("/catalog")
+    public List<ServiceCatalogDto> findCatalog(
+            @RequestParam(defaultValue = "false") boolean includeArchived
+    ) {
+        return service.findCatalog(includeArchived);
     }
 }
 
