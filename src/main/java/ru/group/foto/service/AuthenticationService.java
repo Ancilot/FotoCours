@@ -1,5 +1,6 @@
 package ru.group.foto.service;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.group.foto.dto.AuthenticationDto;
@@ -15,10 +16,16 @@ import java.util.NoSuchElementException;
 public class AuthenticationService {
     private final AuthenticationRepository repository;
     private final AuthenticationMapper mapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthenticationService(AuthenticationRepository repository, AuthenticationMapper mapper) {
+    public AuthenticationService(
+            AuthenticationRepository repository,
+            AuthenticationMapper mapper,
+            PasswordEncoder passwordEncoder
+    ) {
         this.repository = repository;
         this.mapper = mapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -29,16 +36,17 @@ public class AuthenticationService {
     @Transactional(readOnly = true)
     public AuthenticationDto findById(Integer id) {
         return mapper.toDto(repository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("authentication not found: " + id)));
+                .orElseThrow(() -> new NoSuchElementException("учётная запись не найдена: " + id)));
     }
 
     public AuthenticationDto create(Authentication entity) {
+        entity.setPasswordAut(passwordEncoder.encode(entity.getPasswordAut()));
         return mapper.toDto(repository.save(entity));
     }
 
     public AuthenticationDto update(Integer id, Authentication entity) {
         if (!repository.existsById(id)) {
-            throw new NoSuchElementException("authentication not found: " + id);
+            throw new NoSuchElementException("учётная запись не найдена: " + id);
         }
         entity.setIdAut(id);
         return mapper.toDto(repository.save(entity));
@@ -46,9 +54,8 @@ public class AuthenticationService {
 
     public void delete(Integer id) {
         if (!repository.existsById(id)) {
-            throw new NoSuchElementException("authentication not found: " + id);
+            throw new NoSuchElementException("учётная запись не найдена: " + id);
         }
         repository.deleteById(id);
     }
 }
-

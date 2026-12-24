@@ -12,7 +12,7 @@ public class UserStudio {
     @Column(name = "id_user")
     private Integer idUser;
 
-    @Column(name = "email", nullable = false)
+    @Column(name = "email")
     private String email;
 
     @Column(name = "surname", nullable = false)
@@ -24,7 +24,7 @@ public class UserStudio {
     @Column(name = "patronomic")
     private String patronomic;
 
-    @Column(name = "pfone_number", nullable = false)
+    @Column(name = "pfone_number")
     private String pfoneNumber;
 
     public Integer getIdUser() { return idUser; }
