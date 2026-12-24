@@ -8,7 +8,8 @@ import ru.group.foto.entity.Schedule;
 public class ScheduleMapper {
     public ScheduleDto toDto(Schedule entity) {
         return new ScheduleDto(
-                entity.getIdSchedule(),
+                entity.getIdSh(),
+                entity.getPhotographerId(),
                 entity.getStartTime(),
                 entity.getFinishTime(),
                 entity.getDaySchedule()
@@ -17,7 +18,8 @@ public class ScheduleMapper {
 
     public Schedule toEntity(ScheduleDto dto) {
         Schedule entity = new Schedule();
-        entity.setIdSchedule(dto.idSchedule());
+        entity.setIdSh(dto.idSh());
+        entity.setPhotographerId(dto.photographerId());
         entity.setStartTime(dto.startTime());
         entity.setFinishTime(dto.finishTime());
         entity.setDaySchedule(dto.daySchedule());

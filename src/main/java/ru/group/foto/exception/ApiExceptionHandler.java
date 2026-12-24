@@ -56,8 +56,10 @@ public class ApiExceptionHandler {
             message = "Email уже зарегистрирован";
         } else if (raw.contains("authentication_login_key") || raw.contains("uq_authentication_login_lower")) {
             message = "Логин уже занят";
+        } else if (raw.contains("uq_schedule_photographer_day")) {
+            message = "Расписание на этот день уже существует";
         } else {
-            message = "Нарушение уникальности данных";
+            message = "Нарушение ограничений данных";
         }
         return Map.of("error", message);
     }

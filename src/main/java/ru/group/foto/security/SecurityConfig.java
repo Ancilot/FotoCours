@@ -47,7 +47,9 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/register/confirm",
                                 "/api/auth/forgot-password",
-                                "/api/auth/reset-password"
+                                "/api/auth/reset-password",
+                                "/api/users/*/profile",
+                                "/api/schedules/**"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/photographer/**").hasAnyRole("PHOTOGRAPHER", "ADMIN")
