@@ -59,6 +59,11 @@ public class SecurityConfig {
                                 "/api/portfolios/catalog",
                                 "/api/portfolio-topics",
                                 "/api/topics",
+                                "/api/bookings/available-photographers",
+                                "/api/bookings/available-locations",
+                                "/api/bookings/props",
+                                "/api/bookings/services",
+                                "/api/bookings/calculate-price",
                                 "/photos/**"
                         ).permitAll()
                         .requestMatchers(
@@ -76,6 +81,22 @@ public class SecurityConfig {
                                 "/api/portfolios/**",
                                 "/api/portfolio-photos/**"
                         ).hasAnyRole("PHOTOGRAPHER", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/bookings/photographer/**"
+                        ).hasAnyRole("PHOTOGRAPHER", "ADMIN")
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/bookings/complete-past"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/bookings/**"
+                        ).hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/bookings/**"
+                        ).hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/photographer/**").hasAnyRole("PHOTOGRAPHER", "ADMIN")
                         .requestMatchers("/api/**").hasAnyRole("CLIENT", "PHOTOGRAPHER", "ADMIN")

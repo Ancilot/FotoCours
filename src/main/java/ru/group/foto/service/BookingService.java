@@ -8,6 +8,10 @@ import ru.group.foto.entity.Booking;
 import ru.group.foto.mapper.BookingMapper;
 import ru.group.foto.repository.BookingRepository;
 
+import javax.sql.DataSource;
+import java.sql.Array;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -19,11 +23,18 @@ public class BookingService {
     private final BookingRepository repository;
     private final BookingMapper mapper;
     private final JdbcClient jdbcClient;
+    private final DataSource dataSource;
 
-    public BookingService(BookingRepository repository, BookingMapper mapper, JdbcClient jdbcClient) {
+    public BookingService(
+            BookingRepository repository,
+            BookingMapper mapper,
+            JdbcClient jdbcClient,
+            DataSource dataSource
+    ) {
         this.repository = repository;
         this.mapper = mapper;
         this.jdbcClient = jdbcClient;
+        this.dataSource = dataSource;
     }
 
     @Transactional(readOnly = true)
@@ -48,28 +59,41 @@ public class BookingService {
             List<Integer> serviceIds,
             LocalDate priceDate
     ) {
+        LocalDate effectivePriceDate = priceDate != null ? priceDate : LocalDate.now();
         Integer[] servicesArray = (serviceIds == null || serviceIds.isEmpty())
                 ? null
                 : serviceIds.toArray(Integer[]::new);
-        LocalDate effectivePriceDate = priceDate != null ? priceDate : LocalDate.now();
 
-        return jdbcClient.sql("""
-                SELECT studio.create_booking(
-                    :clientId, :photographerId, :locationId, :numberPeople,
-                    :startAt, :finishAt, :propsId, :serviceIds, :priceDate
-                )
-                """)
-                .param("clientId", clientId)
-                .param("photographerId", photographerId)
-                .param("locationId", locationId)
-                .param("numberPeople", numberPeople)
-                .param("startAt", startAt)
-                .param("finishAt", finishAt)
-                .param("propsId", propsId)
-                .param("serviceIds", servicesArray)
-                .param("priceDate", effectivePriceDate)
-                .query(Integer.class)
-                .single();
+        try (Connection conn = dataSource.getConnection()) {
+            Array sqlServiceIds = servicesArray == null
+                    ? null
+                    : conn.createArrayOf("integer", servicesArray);
+            try {
+                return jdbcClient.sql("""
+                        SELECT studio.create_booking(
+                            :clientId, :photographerId, :locationId, :numberPeople,
+                            :startAt, :finishAt, :propsId, :serviceIds, :priceDate
+                        )
+                        """)
+                        .param("clientId", clientId)
+                        .param("photographerId", photographerId)
+                        .param("locationId", locationId)
+                        .param("numberPeople", numberPeople)
+                        .param("startAt", startAt)
+                        .param("finishAt", finishAt)
+                        .param("propsId", propsId)
+                        .param("serviceIds", sqlServiceIds)
+                        .param("priceDate", effectivePriceDate)
+                        .query(Integer.class)
+                        .single();
+            } finally {
+                if (sqlServiceIds != null) {
+                    sqlServiceIds.free();
+                }
+            }
+        } catch (SQLException ex) {
+            throw new IllegalStateException("Ошибка подготовки массива услуг для PostgreSQL", ex);
+        }
     }
 
     public boolean cancelBooking(Integer id) {
@@ -99,7 +123,9 @@ public class BookingService {
         if (!repository.existsById(id)) {
             throw new NoSuchElementException("booking not found: " + id);
         }
+        jdbcClient.sql("DELETE FROM studio.services_boooking WHERE boooking = :id")
+                .param("id", id)
+                .update();
         repository.deleteById(id);
     }
 }
-

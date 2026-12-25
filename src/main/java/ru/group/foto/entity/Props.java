@@ -15,10 +15,10 @@ public class Props {
     @Column(name = "name_props", nullable = false)
     private String nameProps;
 
-    @Column(name = "description", nullable = false)
+    @Column(name = "description")
     private String description;
 
-    @Column(name = "foto", nullable = false)
+    @Column(name = "foto")
     private String foto;
 
     @Column(name = "status")
